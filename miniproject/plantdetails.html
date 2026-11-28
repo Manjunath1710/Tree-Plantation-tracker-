@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>View Plantation Details (Area Wise)</title>
+
+  <style>
+    body{
+      margin:0;
+      padding:20px;
+      font-family: Arial, sans-serif;
+      background:#f4f7f6;
+    }
+
+    h1{
+      text-align:center;
+      color:#2e7d32;
+      margin-bottom:10px;
+    }
+
+    .container{
+      max-width:1100px;
+      margin:auto;
+    }
+
+    /* Search */
+    .search-box{
+      display:flex;
+      justify-content:center;
+      margin: 20px 0;
+    }
+    .search-box input{
+      width:min(500px, 95%);
+      padding:12px;
+      border-radius:12px;
+      border:1px solid #ccc;
+      outline:none;
+      font-size:14px;
+    }
+
+    /* Area cards */
+    .area-list{
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+      gap:15px;
+      margin-bottom:20px;
+    }
+
+    .area-card{
+      background:white;
+      padding:18px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:0.2s ease;
+      box-shadow:0 6px 16px rgba(0,0,0,0.12);
+      border-left:6px solid #2e7d32;
+    }
+
+    .area-card:hover{
+      transform:translateY(-5px);
+    }
+
+    .area-name{
+      font-size:18px;
+      font-weight:700;
+      color:#2e7d32;
+    }
+
+    .area-count{
+      margin-top:6px;
+      color:#444;
+      font-size:14px;
+    }
+
+    /* Tree table */
+    .hidden{ display:none; }
+
+    .title-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .title-row h2{
+      margin:0;
+      color:#2e7d32;
+    }
+
+    .btn{
+      border:none;
+      background:#2e7d32;
+      color:white;
+      padding:10px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    .btn:hover{ background:#256427; }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background:white;
+      margin-top:12px;
+      border-radius:12px;
+      overflow:hidden;
+      box-shadow:0 6px 16px rgba(0,0,0,0.12);
+    }
+
+    th, td{
+      border:1px solid #ddd;
+      padding:10px;
+      text-align:center;
+      font-size:14px;
+    }
+
+    th{
+      background:#2e7d32;
+      color:white;
+    }
+
+    .note{
+      text-align:center;
+      color:#666;
+      font-size:13px;
+      margin-top:10px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>📍 Plantation Details (Area Wise)</h1>
+
+    <!-- AREA SECTION -->
+    <div id="areaSection">
+      <div class="search-box">
+        <input type="text" id="searchArea"
+          placeholder="Search area (MG Road, Banashankari...)"
+          onkeyup="filterAreas()" />
+      </div>
+
+      <div class="area-list" id="areaList"></div>
+      <p class="note">Click an area to view planted trees in that area 🌱</p>
+    </div>
+
+    <!-- TREE SECTION -->
+    <div id="treeSection" class="hidden">
+      <div class="title-row">
+        <h2 id="areaTitle">Trees</h2>
+        <button class="btn" onclick="goBack()">⬅ Back</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tree Name</th>
+            <th>Date</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+          </tr>
+        </thead>
+        <tbody id="treeTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ✅ Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ✅ Paste SAME Firebase config you used in Add Tree page
+    const firebaseConfig = {
+     apiKey: "AIzaSyAYxmRScwoe8ltK0UKZj8Vefea0HWUEcs",
+    authDomain: "miniproject-88ac6.firebaseapp.com",
+    projectId: "miniproject-88ac6",
+    storageBucket: "miniproject-88ac6.firebasestorage.app",
+    messagingSenderId: "206567418078",
+    appId: "1:206567418078:web:835a8975b2bf0163c5fa4f"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Elements
+    const areaListDiv = document.getElementById("areaList");
+    const treeTable = document.getElementById("treeTable");
+
+    const areaSection = document.getElementById("areaSection");
+    const treeSection = document.getElementById("treeSection");
+    const areaTitle = document.getElementById("areaTitle");
+
+    let allTrees = [];
+    let areaCards = [];
+
+    // ✅ FIX FUNCTION: normalize area names
+    function normalizeArea(area) {
+      return (area || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    }
+
+    // ✅ Load all tree records from Firestore
+    db.collection("trees").get().then(snapshot => {
+      allTrees = snapshot.docs.map(doc => doc.data());
+      renderAreas(allTrees);
+    });
+
+    // ✅ Group by Area + Count
+    function renderAreas(trees) {
+      const areaCount = {};
+      const originalName = {};
+
+      trees.forEach(t => {
+        const raw = t.location || "";
+        const key = normalizeArea(raw);
+
+        if (key) {
+          areaCount[key] = (areaCount[key] || 0) + 1;
+
+          // store nice display name
+          if (!originalName[key]) {
+            originalName[key] = raw.trim().replace(/\s+/g, " ");
+          }
+        }
+      });
+
+      // sort area by count (descending)
+      const sortedAreas = Object.keys(areaCount).sort((a, b) => areaCount[b] - areaCount[a]);
+
+      areaListDiv.innerHTML = "";
+
+      sortedAreas.forEach(key => {
+        const displayArea = originalName[key];
+        const count = areaCount[key];
+
+        areaListDiv.innerHTML += `
+          <div class="area-card" data-area="${key}" onclick="openArea('${key}')">
+            <div class="area-name">📌 ${displayArea}</div>
+            <div class="area-count">🌳 ${count} Trees</div>
+          </div>
+        `;
+      });
+
+      areaCards = Array.from(document.querySelectorAll(".area-card"));
+    }
+
+    // ✅ Search/filter areas
+    function filterAreas() {
+      const q = normalizeArea(document.getElementById("searchArea").value);
+
+      areaCards.forEach(card => {
+        const areaKey = card.getAttribute("data-area");
+        card.style.display = areaKey.includes(q) ? "block" : "none";
+      });
+    }
+
+    // ✅ On clicking an area show trees in that area
+    function openArea(areaKey) {
+      areaSection.classList.add("hidden");
+      treeSection.classList.remove("hidden");
+
+      areaTitle.innerText = "🌿 Trees in " + areaKey.toUpperCase();
+
+      treeTable.innerHTML = "";
+
+      const filtered = allTrees.filter(t => normalizeArea(t.location) === areaKey);
+
+      filtered.forEach(t => {
+        treeTable.innerHTML += `
+          <tr>
+            <td>${t.name || "-"}</td>
+            <td>${t.date || "-"}</td>
+            <td>${t.lat || "-"}</td>
+            <td>${t.lng || "-"}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // ✅ Back button
+    function goBack() {
+      treeSection.classList.add("hidden");
+      areaSection.classList.remove("hidden");
+    }
+  </script>
+
+</body>
+</html>

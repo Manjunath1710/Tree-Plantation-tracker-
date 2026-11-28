@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Tree Details</title>
+  <link rel="stylesheet" href="styleadtr.css">
+</head>
+<body>
+
+  <div class="container">
+    <h1>🌱 Add Tree Plantation Details</h1>
+    <p class="subtitle">Record new plantation information here</p>
+
+    <form id="treeForm" onsubmit="addTree(event)" class="form-box">
+      
+      <label>Tree Name:</label>
+      <input type="text" id="treeName" placeholder="Ex: Neem, Mango" required>
+
+      <label>Location:</label>
+      <input type="text" id="location" placeholder="Ex: Dsce, Bangalore" required>
+
+      <label>Date of Plantation:</label>
+      <input type="date" id="date" required>
+
+      <label>Area</label>
+      <input type="area" id="area" placeholder="ex-banshankari,Bangalore" required>
+
+      <label>Latitude:</label>
+      <input type="number" id="lat" placeholder="Ex: latitude" step="any" required>
+
+      <label>Longitude:</label>
+      <input type="number" id="lng" placeholder="Ex: longitude" step="any" req>
+
+      <button type="submit" class="btn">Add Tree</button>
+    </form>
+
+    <a href="dashboard.html" class="back-button">⬅ Back to Dashboard</a>
+
+  </div>
+
+  <script>
+    function addTree(event) {
+      event.preventDefault(); // Stop page reload
+
+      // Creating JS object to store tree data
+      let tree = {
+        name: document.getElementById("treeName").value,
+        location: document.getElementById("location").value,
+        date: document.getElementById("date").value,
+        area:document.getElementById("area").value,
+        location: document.getElementById("area").value.trim().replace(/\s+/g, " "),
+        latitude: document.getElementById("lat").value,
+        longitude: document.getElementById("lng").value,
+      };
+
+      console.log("Tree Object Created:", tree); // for checking
+      alert("🌲 Tree added successfully!");
+
+      // Clearing form fields after adding
+      document.getElementById("treeForm").reset();
+    }
+  </script>
+<!-- Firebase SDKs (script method – correct for you) -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyAYxmRScwoe8ltK0UKZj8Vefea0HWUEcs",
+    authDomain: "miniproject-88ac6.firebaseapp.com",
+    projectId: "miniproject-88ac6",
+    storageBucket: "miniproject-88ac6.firebasestorage.app",
+    messagingSenderId: "206567418078",
+    appId: "1:206567418078:web:835a8975b2bf0163c5fa4f"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+<script>
+  function addTree(event) {
+    event.preventDefault(); // stop page reload
+
+    const treeData = {
+      name: document.getElementById("treeName").value,
+      location: document.getElementById("location").value,
+      date: document.getElementById("date").value,
+      area: document.getElementById("area").value,
+      location: document.getElementById("area").value.trim().replace(/\s+/g, " "),
+      lat: Number(document.getElementById("lat").value),
+      lng: Number(document.getElementById("lng").value),
+      createdAt: new Date()
+    };
+
+    db.collection("trees").add(treeData)
+      .then(() => {
+        alert("🌱 Tree saved successfully!");
+        document.getElementById("treeForm").reset();
+      })
+      .catch((error) => {
+        console.error("Error adding document: ", error);
+        alert("❌ Error saving tree");
+      });
+  }
+</script>
+
+</body>
+</html>

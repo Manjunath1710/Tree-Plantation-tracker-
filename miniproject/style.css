@@ -1,0 +1,182 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+/* Beautiful background */
+body {
+  height: 100vh;
+  background: url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80")
+    center/cover no-repeat;
+  overflow: hidden;
+}
+
+/* Dark overlay for contrast */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 0;
+}
+
+/* Top bar */
+.topbar {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: min(920px, 92%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: white;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(12px);
+  font-size: 20px;
+}
+
+.brand h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand p {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+/* Full page clickable */
+.full-link {
+  position: relative;
+  z-index: 1;
+  text-decoration: none;
+  height: 100vh;
+  width: 100%;
+  display: flex;
+}
+
+/* Hero layout */
+.hero {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+/* Glass card */
+.card {
+  width: min(820px, 92%);
+  padding: 32px;
+  border-radius: 18px;
+  text-align: center;
+  color: white;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.4);
+  transform: translateY(0);
+  transition: 0.3s ease;
+  animation: pop 0.8s ease forwards;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card:hover {
+  transform: translateY(-6px);
+}
+
+.card h1 {
+  font-size: 24px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.subtext {
+  margin-top: 12px;
+  font-size: 14px;
+  opacity: 0.92;
+}
+
+/* Tips grid */
+.tips {
+  margin: 22px auto;
+  width: min(520px, 95%);
+  display: grid;
+  gap: 10px;
+}
+
+.tip {
+  text-align: left;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* CTA */
+.cta {
+  margin-top: 10px;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: #2e7d32;
+  color: white;
+  font-weight: 700;
+  font-size: 14px;
+  transition: 0.25s ease;
+}
+
+.btn:hover {
+  background: #256427;
+  transform: scale(1.04);
+}
+
+.hint {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+/* Footer */
+.footer {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.85;
+}

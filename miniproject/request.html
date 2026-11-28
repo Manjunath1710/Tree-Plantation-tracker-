@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Request Plantation | Tree Tracker</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Poppins", sans-serif; }
+
+    body {
+      height: 100vh;
+      background: url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1920&q=80")
+        center/cover no-repeat;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      width: min(650px, 95%);
+      padding: 28px;
+      border-radius: 18px;
+      color: white;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.28);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 16px 50px rgba(0,0,0,0.4);
+      z-index: 2;
+      position: relative;
+      animation: pop 0.8s ease forwards;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #d9ffd9;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      text-align: center;
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+
+    form { margin-top: 10px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin: 10px 0 6px;
+      opacity: 0.95;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      outline: none;
+      background: rgba(0,0,0,0.28);
+      color: white;
+      font-size: 14px;
+    }
+
+    textarea { resize: none; height: 90px; }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(255,255,255,0.75);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background: #2e7d32;
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.25s ease;
+    }
+    .btn:hover { background: #256427; transform: scale(1.02); }
+
+    .btn.secondary {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.28);
+      margin-top: 10px;
+    }
+    .btn.secondary:hover {
+      background: rgba(255,255,255,0.24);
+      transform: scale(1.01);
+    }
+
+    .note {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .links {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .link {
+      text-decoration: none;
+      color: white;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    .link:hover { text-decoration: underline; }
+
+    .mini {
+      font-size: 12px;
+      opacity: 0.85;
+      margin-top: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="overlay"></div>
+
+  <div class="card">
+    <div class="title">📍 Request Plantation</div>
+    <div class="sub">
+      Request a tree plantation near your area 🌱 <br/>
+      (For academic demo purpose)
+    </div>
+
+    <form id="requestForm" onsubmit="submitRequest(event)">
+      <label>Your Name</label>
+      <input type="text" id="name" placeholder="Enter your name" required>
+
+      <label>Email</label>
+      <input type="email" id="email" placeholder="example@gmail.com" required>
+
+      <label>Area Name</label>
+      <input type="text" id="area" placeholder="MG Road / Banashankari / Basavanagudi" required>
+
+      <label>Trees and exact location</label>
+      <textarea id="address" placeholder="Enter tree name, address, nearby landmark, street..." required></textarea>
+
+      <div class="row">
+        <div>
+          <label>Latitude</label>
+          <input type="number" id="lat" step="any" placeholder="Auto / Enter manually">
+        </div>
+        <div>
+          <label>Longitude</label>
+          <input type="number" id="lng" step="any" placeholder="Auto / Enter manually">
+        </div>
+      </div>
+
+      <button type="button" class="btn secondary" onclick="getLocation()">📍 Use My Current Location</button>
+
+      <button type="submit" class="btn">Submit Request ✅</button>
+
+      <div class="note">
+        Requests are stored in database for admin verification.
+      </div>
+    </form>
+
+    <div class="links">
+      <a href="dashboard.html" class="link">⬅ Back to Dashboard</a>
+      <a href="map.html" class="link">🗺️ Open Map</a>
+    </div>
+
+    <div class="mini">🌍 Save Trees, Save Life</div>
+  </div>
+
+  <!-- ✅ Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script>
+    // ✅ IMPORTANT: Use SAME firebaseConfig as add-tree page
+    const firebaseConfig = {
+      apiKey: "AIzaSyAYxmRScwoe8ltK0UKZj8Vefea0HWUEcs",
+    authDomain: "miniproject-88ac6.firebaseapp.com",
+    projectId: "miniproject-88ac6",
+    storageBucket: "miniproject-88ac6.firebasestorage.app",
+    messagingSenderId: "206567418078",
+    appId: "1:206567418078:web:835a8975b2bf0163c5fa4f"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    function getLocation() {
+      if (!navigator.geolocation) {
+        alert("Geolocation not supported in your browser");
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("lat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById("lng").value = pos.coords.longitude.toFixed(6);
+          alert("✅ Location captured!");
+        },
+        () => alert("❌ Location permission denied. Please enter lat/lng manually.")
+      );
+    }
+
+    function submitRequest(event) {
+      event.preventDefault();
+
+      const requestData = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        area: document.getElementById("area").value.trim().replace(/\s+/g, " "),
+        address: document.getElementById("address").value.trim(),
+        lat: document.getElementById("lat").value ? Number(document.getElementById("lat").value) : null,
+        lng: document.getElementById("lng").value ? Number(document.getElementById("lng").value) : null,
+        status: "Pending",  // ✅ admin can approve later
+        createdAt: new Date()
+      };
+
+      db.collection("requests").add(requestData)
+        .then(() => {
+          alert("✅ Request submitted successfully!");
+          document.getElementById("requestForm").reset();
+        })
+        .catch((error) => {
+          console.error("Request Firestore error:", error);
+          alert("❌ Failed: " + error.message);
+        });
+    }
+  </script>
+
+</body>
+</html>
